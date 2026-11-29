@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from datetime import datetime, timezone
 import feedparser
+from rss_fetch import fetch_feed
 
 FEEDS = json.loads(Path("config/feeds.json").read_text(encoding="utf-8"))
 OUT = Path("queue/state.json")
@@ -13,7 +14,7 @@ state.setdefault("pending", [])
 known = {row["key"] for row in state["pending"]}
 for feed in FEEDS:
     if not feed.get("enabled"): continue
-    parsed = feedparser.parse(feed["rss"], request_headers={"User-Agent": "PodcastMonitor/0.2"})
+    parsed = fetch_feed(feed["rss"])
     if not parsed.entries:
         raise RuntimeError("RSS returned no entries: " + feed["id"])
     fid = feed["id"]
